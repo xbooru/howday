@@ -382,6 +382,7 @@ input:focus-visible {
 }
 
 .month-total-row {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -398,6 +399,9 @@ input:focus-visible {
 }
 
 .month-total {
+  position: relative;
+  display: inline-block;
+  transform-origin: left center;
   color: var(--ink);
   align-self: flex-start;
   font-size: clamp(52px, 17vw, 76px);
@@ -405,6 +409,108 @@ input:focus-visible {
   line-height: 1;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
+}
+
+.month-total::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  width: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.month-total.is-gaining {
+  animation: month-total-pop 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.month-total.is-gaining::after {
+  animation: month-total-underline 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.month-delta {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  z-index: 1;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px) scale(0.9);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+}
+
+.month-delta.is-negative {
+  background: var(--weekend);
+  color: #fff;
+}
+
+.month-delta.is-visible {
+  animation: month-delta-rise 1.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes month-total-pop {
+  0% {
+    transform: scale(1);
+    text-shadow: 0 0 0 rgba(201, 242, 107, 0);
+  }
+  22% {
+    transform: scale(1.09);
+    text-shadow: 0 0 28px rgba(201, 242, 107, 0.55);
+  }
+  55% {
+    transform: scale(1.03);
+    text-shadow: 0 0 18px rgba(201, 242, 107, 0.28);
+  }
+  100% {
+    transform: scale(1);
+    text-shadow: 0 0 0 rgba(201, 242, 107, 0);
+  }
+}
+
+@keyframes month-total-underline {
+  0% {
+    width: 0;
+    opacity: 0.8;
+  }
+  55% {
+    width: 100%;
+    opacity: 0.8;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes month-delta-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.86);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(1);
+  }
 }
 
 .month-stats {
@@ -868,6 +974,11 @@ input:focus-visible {
     transition: none;
   }
   .update-mark {
+    animation: none;
+  }
+  .month-total,
+  .month-total::after,
+  .month-delta {
     animation: none;
   }
 }

@@ -128,10 +128,13 @@ export function renderSummary({ state, year, month, todayKey }) {
 }
 
 let monthAnimation = 0;
+let monthDeltaTimer = 0;
 export function animateMonthTotal(from, to) {
   const element = byId("monthTotal");
+  const delta = byId("monthDelta");
   if (!element) return;
   cancelAnimationFrame(monthAnimation);
+  clearTimeout(monthDeltaTimer);
   const reduceMotion = window.matchMedia?.(
     "(prefers-reduced-motion: reduce)",
   ).matches;
@@ -142,20 +145,44 @@ export function animateMonthTotal(from, to) {
     from === to
   ) {
     element.textContent = formatMoney(to, localeTag());
+    element.classList.remove("is-gaining");
+    if (delta) {
+      delta.className = "month-delta";
+      delta.textContent = "";
+    }
     return;
   }
+  const deltaValue = to - from;
   const started = performance.now();
-  const duration = 650;
+  const duration = 1000;
   element.textContent = formatMoney(from, localeTag());
+  element.classList.remove("is-gaining");
+  void element.offsetWidth;
+  element.classList.add("is-gaining");
+  if (delta) {
+    delta.textContent = `${deltaValue > 0 ? "+" : "−"} ${formatMoney(
+      Math.abs(deltaValue),
+      localeTag(),
+    )}`;
+    delta.className = "month-delta";
+    void delta.offsetWidth;
+    delta.classList.add("is-visible");
+    if (deltaValue < 0) delta.classList.add("is-negative");
+    monthDeltaTimer = setTimeout(() => {
+      delta.className = "month-delta";
+      delta.textContent = "";
+    }, 1400);
+  }
   const frame = (now) => {
     const progress = Math.min(1, (now - started) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3);
+    const eased = 1 - Math.pow(1 - progress, 4);
     const value = Math.round(from + (to - from) * eased);
     element.textContent = formatMoney(value, localeTag());
     if (progress < 1) {
       monthAnimation = requestAnimationFrame(frame);
     } else {
       element.textContent = formatMoney(to, localeTag());
+      element.classList.remove("is-gaining");
       monthAnimation = 0;
     }
   };
