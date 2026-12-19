@@ -245,6 +245,10 @@ function shiftMonth(delta) {
   showMonth(date.getFullYear(), date.getMonth());
 }
 
+function shiftYear(delta) {
+  showMonth(view.year + delta, view.month);
+}
+
 function openDay(dateKey) {
   const date = parseDateKey(dateKey);
   view = { year: date.getFullYear(), month: date.getMonth() };
@@ -358,6 +362,8 @@ function refreshToday() {
 function bindEvents() {
   byId("prevMonth").onclick = () => shiftMonth(-1);
   byId("nextMonth").onclick = () => shiftMonth(1);
+  byId("prevYear").onclick = () => shiftYear(-1);
+  byId("nextYear").onclick = () => shiftYear(1);
   byId("addButton").onclick = () => openDay(todayKey);
   byId("todayRow").onclick = () => openDay(todayKey);
   byId("settingsButton").onclick = openSettings;

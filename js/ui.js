@@ -48,7 +48,7 @@ function parseIntegerField(value) {
 export function renderCalendar({ year, month, todayKey, state }) {
   byId("year").textContent = String(year);
   byId("monthNumber").textContent = String(month + 1);
-  byId("monthName").textContent = monthName(month).slice(0, 3);
+  byId("monthName").textContent = monthName(month);
 
   const weekdays = byId("weekdays");
   weekdays.replaceChildren();
