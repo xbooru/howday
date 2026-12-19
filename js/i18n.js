@@ -32,6 +32,7 @@ export const dictionaries = {
     errorSupplement: "Введите сумму целым числом.",
     errorPercent: "Введите процент от 0 до 1000.",
     confirmDelete: "Удалить запись за {date}?",
+    confirmDeleteQuick: "Удалить «{label}» из быстрого выбора?",
     settingsTitle: "Настройки",
     theme: "Тема",
     themeLight: "Светлая",

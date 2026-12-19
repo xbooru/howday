@@ -743,6 +743,13 @@ input:focus-visible {
   color: var(--ink);
   text-align: left;
   cursor: pointer;
+  transition: transform 0.12s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.quick-item.is-holding {
+  transform: scale(0.96);
 }
 
 .quick-amount {
