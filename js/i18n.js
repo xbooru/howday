@@ -49,7 +49,7 @@ export const dictionaries = {
     installInstructions:
       "Android: меню браузера → «Установить приложение». iPhone: Safari → «Поделиться» → «На экран „Домой“».",
     installInstalled: "Приложение установлено",
-    aboutBrand: "HowDay · График смен",
+    aboutBrand: "HowDay v {version} · График смен",
     storageError: "Не удалось сохранить данные.",
     todaySupplement: "+ {amount}",
     monthShiftsAria: "Смен за месяц: {count}",

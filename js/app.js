@@ -185,6 +185,13 @@ function applyTheme(theme = state.settings.theme) {
   }
 }
 
+function renderSettingsVersion() {
+  const element = byId("settingsVersion");
+  if (element) {
+    element.textContent = t("aboutBrand", { version: RELEASE.version });
+  }
+}
+
 function render() {
   renderCalendar({
     year: view.year,
@@ -294,6 +301,7 @@ async function importData(text) {
     setLocale(state.settings.locale || "ru");
     applyTheme();
     initStaticText();
+    renderSettingsVersion();
     persist();
     render();
     showToast(t("importSuccess"));
@@ -423,6 +431,7 @@ function registerServiceWorker() {
 function init() {
   setLocale(state.settings.locale || "ru");
   initStaticText();
+  renderSettingsVersion();
   applyTheme();
   bindEvents();
   render();
