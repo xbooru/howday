@@ -178,11 +178,6 @@
           </button>
         </header>
 
-        <section class="quick-section" id="quickSection" hidden>
-          <p class="field-label" data-i18n="quickPick">Быстрый выбор</p>
-          <div class="quick-list" id="quickList"></div>
-        </section>
-
         <label class="field">
           <span class="field-label" data-i18n="baseLabel"
             >Сумма за день</span
@@ -199,51 +194,62 @@
           </div>
         </label>
 
-        <label class="field">
-          <span class="field-label" data-i18n="commentLabel"
-            >Комментарий</span
-          >
-          <input
-            id="commentInput"
-            type="text"
-            maxlength="200"
-            autocomplete="off"
-            placeholder="например, на двух"
-            data-i18n-placeholder="commentPlaceholder"
-          />
-        </label>
+        <section class="quick-section" id="quickSection" hidden>
+          <p class="field-label" data-i18n="quickPick">Быстрый выбор</p>
+          <div class="quick-list" id="quickList"></div>
+        </section>
 
-        <fieldset class="field fieldset">
-          <legend class="field-label" data-i18n="supplement">Доплата</legend>
-          <div class="segmented" id="supplementModes" role="group">
-            <button
-              type="button"
-              data-mode="none"
-              data-i18n="supplementNone"
+        <details class="day-details" id="dayDetails">
+          <summary class="day-details-toggle" data-i18n="detailsToggle">
+            Добавить детали
+          </summary>
+
+          <label class="field">
+            <span class="field-label" data-i18n="commentLabel"
+              >Комментарий</span
             >
-              Нет
-            </button>
-            <button type="button" data-mode="sum" data-i18n="supplementSum">
-              Сумма
-            </button>
-            <button
-              type="button"
-              data-mode="percent"
-              data-i18n="supplementPercent"
-            >
-              Процент
-            </button>
-          </div>
-          <div class="input-wrap" id="supplementWrap" hidden>
             <input
-              id="supplementInput"
+              id="commentInput"
               type="text"
-              inputmode="numeric"
+              maxlength="200"
               autocomplete="off"
+              placeholder="например, на двух"
+              data-i18n-placeholder="commentPlaceholder"
             />
-            <span class="input-suffix" id="supplementUnit">₽</span>
-          </div>
-        </fieldset>
+          </label>
+
+          <fieldset class="field fieldset">
+            <legend class="field-label" data-i18n="supplement">Доплата</legend>
+            <div class="segmented" id="supplementModes" role="group">
+              <button
+                type="button"
+                data-mode="none"
+                data-i18n="supplementNone"
+              >
+                Нет
+              </button>
+              <button type="button" data-mode="sum" data-i18n="supplementSum">
+                Сумма
+              </button>
+              <button
+                type="button"
+                data-mode="percent"
+                data-i18n="supplementPercent"
+              >
+                Процент
+              </button>
+            </div>
+            <div class="input-wrap" id="supplementWrap" hidden>
+              <input
+                id="supplementInput"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+              />
+              <span class="input-suffix" id="supplementUnit">₽</span>
+            </div>
+          </fieldset>
+        </details>
 
         <p class="auto-note" id="autoNote" hidden></p>
 

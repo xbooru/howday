@@ -12,6 +12,7 @@ export const dictionaries = {
     monthTotal: "За месяц",
     shiftsCount: "Смен: {count}",
     quickPick: "Быстрый выбор",
+    detailsToggle: "Добавить детали",
     baseLabel: "Сумма за день",
     commentLabel: "Комментарий",
     commentPlaceholder: "например, на двух",

@@ -80,6 +80,7 @@ export function renderCalendar({ year, month, todayKey, state }) {
     button.dataset.date = key;
     button.textContent = String(day);
 
+    if (summary.hasShift) button.classList.add("has-shift");
     if (isRedDay(key)) button.classList.add("is-red");
     if (key === todayKey) button.classList.add("is-today");
 
@@ -212,6 +213,7 @@ export function openDayDialog({
   const error = byId("dayError");
   const quickSection = byId("quickSection");
   const quickList = byId("quickList");
+  const detailsSection = byId("dayDetails");
   const deleteButton = byId("dayDelete");
 
   const formattedDate = formatDateLong(dateKey);
@@ -301,6 +303,7 @@ export function openDayDialog({
     button.onclick = () => {
       baseInput.value = String(item.base);
       commentInput.value = item.comment;
+      if (item.comment) detailsSection.open = true;
       hideError();
       updatePreview();
     };
@@ -313,6 +316,9 @@ export function openDayDialog({
     shift && shift.supplementMode !== "none"
       ? String(shift.supplementValue || "")
       : "";
+  detailsSection.open = Boolean(
+    shift && (shift.comment || shift.supplementMode !== "none"),
+  );
   deleteButton.hidden = !shift;
 
   baseInput.oninput = () => {
