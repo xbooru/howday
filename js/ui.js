@@ -45,7 +45,7 @@ function parseIntegerField(value) {
   return Number.isSafeInteger(number) ? number : null;
 }
 
-export function renderCalendar({ year, month, selectedKey, todayKey, state }) {
+export function renderCalendar({ year, month, todayKey, state }) {
   byId("year").textContent = String(year);
   byId("monthNumber").textContent = String(month + 1);
   byId("monthName").textContent = monthName(month);
@@ -82,7 +82,6 @@ export function renderCalendar({ year, month, selectedKey, todayKey, state }) {
 
     if (summary.hasShift) button.classList.add("has-shift");
     if (isRedDay(key)) button.classList.add("is-red");
-    if (key === selectedKey) button.classList.add("is-selected");
     if (key === todayKey) button.classList.add("is-today");
 
     const label = [formatDateLong(key)];

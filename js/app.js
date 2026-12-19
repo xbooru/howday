@@ -24,7 +24,6 @@ let view = {
   year: startDate.getFullYear(),
   month: startDate.getMonth(),
 };
-let selectedKey = null;
 let deferredInstallPrompt = null;
 let updateNotice = null;
 
@@ -190,7 +189,6 @@ function render() {
   renderCalendar({
     year: view.year,
     month: view.month,
-    selectedKey,
     todayKey,
     state,
   });
@@ -232,7 +230,6 @@ function rememberRecent(base, comment) {
 
 function showMonth(year, month) {
   view = { year, month };
-  selectedKey = null;
   render();
 }
 
@@ -248,7 +245,6 @@ function shiftYear(delta) {
 function openDay(dateKey) {
   const date = parseDateKey(dateKey);
   view = { year: date.getFullYear(), month: date.getMonth() };
-  selectedKey = dateKey;
   render();
 
   openDayDialog({
@@ -298,7 +294,6 @@ async function importData(text) {
     setLocale(state.settings.locale || "ru");
     applyTheme();
     initStaticText();
-    selectedKey = null;
     persist();
     render();
     showToast(t("importSuccess"));
