@@ -18,6 +18,14 @@
     <link rel="icon" type="image/png" href="icons/icon-192.png" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="css/styles.css" />
+    <script>
+      if (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true
+      ) {
+        window.location.replace("app/");
+      }
+    </script>
     <script type="module" src="js/landing.js"></script>
   </head>
   <body class="landing-body">

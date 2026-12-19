@@ -11,6 +11,10 @@ const isStandalone =
   window.matchMedia("(display-mode: standalone)").matches ||
   window.navigator.standalone === true;
 
+if (isStandalone) {
+  window.location.replace(new URL("app/", window.location.href).href);
+}
+
 let deferredPrompt = null;
 
 function instructions() {
@@ -44,10 +48,7 @@ window.addEventListener("appinstalled", () => {
 });
 
 if (isStandalone) {
-  button.textContent = "Открыть календарь";
-  button.addEventListener("click", () => {
-    window.location.href = "app/";
-  });
+  // Установленное приложение сразу уходит в календарь.
 } else {
   button.addEventListener("click", async () => {
     if (deferredPrompt) {
