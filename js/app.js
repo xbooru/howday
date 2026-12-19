@@ -1,5 +1,5 @@
 import * as storage from "./storage.js";
-import { toDateKey, parseDateKey } from "./calc.js";
+import { toDateKey, parseDateKey, monthSummary } from "./calc.js";
 import { t, setLocale } from "./i18n.js";
 import {
   initStaticText,
@@ -8,6 +8,7 @@ import {
   openDayDialog,
   openSettingsDialog,
   showToast,
+  animateMonthTotal,
 } from "./ui.js";
 
 let state = storage.loadState();
@@ -109,6 +110,7 @@ function openDay(dateKey) {
     recent: state.recent,
     settings: state.settings,
     onSave(payload) {
+      const before = monthSummary(state, view.year, view.month).total;
       state.shifts[dateKey] = {
         type: "day",
         ...payload,
@@ -116,6 +118,8 @@ function openDay(dateKey) {
       rememberRecent(payload.base, payload.comment);
       persist();
       render();
+      const after = monthSummary(state, view.year, view.month).total;
+      animateMonthTotal(before, after);
     },
     onDelete() {
       delete state.shifts[dateKey];
@@ -235,12 +239,16 @@ function bindEvents() {
 
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
+  const siteRoot = new URL("../", import.meta.url);
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js", {
-        scope: "./",
-        updateViaCache: "none",
-      });
+      const registration = await navigator.serviceWorker.register(
+        new URL("sw.js", siteRoot),
+        {
+          scope: siteRoot.href,
+          updateViaCache: "none",
+        },
+      );
       registration.update().catch(() => {});
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) registration.update().catch(() => {});

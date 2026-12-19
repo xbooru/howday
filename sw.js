@@ -1,9 +1,12 @@
-const CACHE = "howday-v0.1.0";
+const CACHE = "howday-v0.1.1";
 const ASSETS = [
   "./",
   "./index.html",
+  "./app/",
+  "./app/index.html",
   "./css/styles.css",
   "./js/app.js",
+  "./js/landing.js",
   "./js/ui.js",
   "./js/calc.js",
   "./js/storage.js",

@@ -129,6 +129,41 @@ export function renderSummary({ state, year, month, todayKey }) {
   });
 }
 
+let monthAnimation = 0;
+export function animateMonthTotal(from, to) {
+  const element = byId("monthTotal");
+  if (!element) return;
+  cancelAnimationFrame(monthAnimation);
+  const reduceMotion = window.matchMedia?.(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  if (
+    reduceMotion ||
+    !Number.isFinite(from) ||
+    !Number.isFinite(to) ||
+    from === to
+  ) {
+    element.textContent = formatMoney(to, localeTag());
+    return;
+  }
+  const started = performance.now();
+  const duration = 650;
+  element.textContent = formatMoney(from, localeTag());
+  const frame = (now) => {
+    const progress = Math.min(1, (now - started) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const value = Math.round(from + (to - from) * eased);
+    element.textContent = formatMoney(value, localeTag());
+    if (progress < 1) {
+      monthAnimation = requestAnimationFrame(frame);
+    } else {
+      element.textContent = formatMoney(to, localeTag());
+      monthAnimation = 0;
+    }
+  };
+  monthAnimation = requestAnimationFrame(frame);
+}
+
 export function openDayDialog({
   dateKey,
   shift,

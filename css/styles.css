@@ -192,7 +192,7 @@ input:focus-visible {
 
 .month-number {
   color: var(--ink);
-  font-size: clamp(76px, 25vw, 118px);
+  font-size: clamp(64px, 20vw, 92px);
   font-weight: 600;
   line-height: 0.86;
   letter-spacing: -0.07em;
@@ -403,9 +403,9 @@ input:focus-visible {
 
 .month-total-row {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   padding-top: 6px;
 }
 
@@ -419,6 +419,7 @@ input:focus-visible {
 
 .month-total {
   color: var(--ink);
+  align-self: flex-start;
   font-size: clamp(40px, 14vw, 58px);
   font-weight: 600;
   line-height: 1;
@@ -777,6 +778,88 @@ input:focus-visible {
   font-weight: 500;
   text-align: center;
   box-shadow: var(--shadow);
+}
+
+.landing-body {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(26px + env(safe-area-inset-top)) 22px
+    calc(26px + env(safe-area-inset-bottom));
+}
+
+.landing {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.landing-brand {
+  margin: 0 0 28px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.landing-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  box-shadow: 0 14px 34px rgba(45, 38, 25, 0.14);
+}
+
+.landing-title {
+  margin: 22px 0 12px;
+  color: var(--ink);
+  font-size: clamp(44px, 13vw, 68px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+
+.landing-lead {
+  max-width: 340px;
+  margin: 0 0 28px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.landing-install {
+  width: 100%;
+  max-width: 340px;
+  padding: 16px 22px;
+  border-radius: 18px;
+  font-size: 16px;
+}
+
+.landing-hint {
+  max-width: 340px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.landing-open {
+  margin-top: 18px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.landing-note {
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 @media (prefers-reduced-motion: reduce) {
