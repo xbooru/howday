@@ -175,6 +175,15 @@ function applyTheme(theme = state.settings.theme) {
   if (meta) {
     meta.setAttribute("content", actual === "dark" ? "#101410" : "#F3EFE7");
   }
+  const manifest = byId("manifestLink");
+  if (manifest) {
+    manifest.setAttribute(
+      "href",
+      actual === "dark"
+        ? "../manifest-dark.webmanifest"
+        : "../manifest.webmanifest",
+    );
+  }
 }
 
 function render() {

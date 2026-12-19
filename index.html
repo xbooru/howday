@@ -14,7 +14,33 @@
     <meta name="theme-color" content="#F3EFE7" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="График смен" />
-    <link rel="manifest" href="manifest.webmanifest" />
+    <link id="manifestLink" rel="manifest" href="manifest.webmanifest" />
+    <script>
+      (function () {
+        var theme = "light";
+        try {
+          var raw = localStorage.getItem("shift_tracker_v1");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.settings && parsed.settings.theme === "dark") {
+              theme = "dark";
+            }
+          }
+        } catch (error) {
+          theme = "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').setAttribute(
+          "content",
+          theme === "dark" ? "#101410" : "#F3EFE7",
+        );
+        if (theme === "dark") {
+          document
+            .getElementById("manifestLink")
+            .setAttribute("href", "manifest-dark.webmanifest");
+        }
+      })();
+    </script>
     <link rel="icon" type="image/png" href="icons/icon-192.png" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="css/styles.css" />
