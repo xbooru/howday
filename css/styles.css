@@ -106,7 +106,7 @@ input:focus-visible {
 
 .topbar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 12px;
   min-height: 48px;
@@ -243,6 +243,10 @@ input:focus-visible {
 }
 
 .month-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   text-align: center;
 }
 
@@ -256,12 +260,20 @@ input:focus-visible {
 }
 
 .month-name {
-  margin-top: 10px;
+  margin: 0;
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  writing-mode: vertical-rl;
+}
+
+.year-vertical {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  writing-mode: vertical-rl;
 }
 
 .weekdays,
