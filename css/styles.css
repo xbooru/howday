@@ -297,12 +297,6 @@ input:focus-visible {
   color: var(--weekend);
 }
 
-.day.has-shift {
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-}
-
 .day.is-today::after {
   content: "";
   position: absolute;

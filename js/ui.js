@@ -80,7 +80,6 @@ export function renderCalendar({ year, month, todayKey, state }) {
     button.dataset.date = key;
     button.textContent = String(day);
 
-    if (summary.hasShift) button.classList.add("has-shift");
     if (isRedDay(key)) button.classList.add("is-red");
     if (key === todayKey) button.classList.add("is-today");
 
