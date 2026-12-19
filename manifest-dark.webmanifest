@@ -8,8 +8,8 @@
   "start_url": "./app/",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101410",
-  "theme_color": "#101410",
+  "background_color": "#302F2C",
+  "theme_color": "#302F2C",
   "categories": ["productivity", "finance"],
   "icons": [
     {

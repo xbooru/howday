@@ -173,7 +173,7 @@ function applyTheme(theme = state.settings.theme) {
   document.documentElement.dataset.theme = actual;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", actual === "dark" ? "#101410" : "#F3EFE7");
+    meta.setAttribute("content", actual === "dark" ? "#302F2C" : "#EFEDE3");
   }
   const manifest = byId("manifestLink");
   if (manifest) {
