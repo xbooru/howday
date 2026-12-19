@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>График смен</title>
+    <meta
+      name="description"
+      content="Личный офлайн-трекер смен и зарплаты"
+    />
+    <meta name="theme-color" content="#F3EFE7" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="График смен" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <button
+          type="button"
+          class="icon-btn plus"
+          id="addButton"
+          aria-label="Добавить смену"
+          data-i18n-aria-label="addShift"
+        >
+          +
+        </button>
+        <div class="year-switch">
+          <button
+            type="button"
+            class="year-arrow"
+            id="prevYear"
+            aria-label="Предыдущий год"
+            data-i18n-aria-label="prevYear"
+          >
+            ‹
+          </button>
+          <span class="year" id="year">2026</span>
+          <button
+            type="button"
+            class="year-arrow"
+            id="nextYear"
+            aria-label="Следующий год"
+            data-i18n-aria-label="nextYear"
+          >
+            ›
+          </button>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          id="settingsButton"
+          aria-label="Настройки"
+          data-i18n-aria-label="settings"
+        >
+          ⚙
+        </button>
+      </header>
+
+      <main class="content">
+        <section class="calendar-card">
+          <div class="month-nav">
+            <button
+              type="button"
+              class="month-arrow"
+              id="prevMonth"
+              aria-label="Предыдущий месяц"
+              data-i18n-aria-label="prevMonth"
+            >
+              ‹
+            </button>
+            <div class="month-title">
+              <div class="month-number" id="monthNumber">12</div>
+              <div class="month-name" id="monthName">декабрь</div>
+            </div>
+            <button
+              type="button"
+              class="month-arrow"
+              id="nextMonth"
+              aria-label="Следующий месяц"
+              data-i18n-aria-label="nextMonth"
+            >
+              ›
+            </button>
+          </div>
+
+          <div class="weekdays" id="weekdays" aria-hidden="true"></div>
+          <div class="days" id="days"></div>
+
+          <div class="legend" aria-label="Обозначения календаря">
+            <span class="legend-item">
+              <span class="legend-swatch legend-shift"></span>
+              <span data-i18n="legendShift">Смена</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch legend-weekend"></span>
+              <span data-i18n="legendWeekend">Выходной / праздник</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot"></span>
+              <span data-i18n="legendToday">Сегодня</span>
+            </span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="summary">
+        <button type="button" class="today-row is-empty" id="todayRow">
+          <span class="today-main">
+            <span class="today-label" data-i18n="today">Сегодня</span>
+            <span class="today-value" id="todayValue" hidden></span>
+            <span class="today-detail" id="todayDetail" hidden></span>
+          </span>
+          <span class="today-mark" id="todayMark" aria-hidden="true">+</span>
+        </button>
+
+        <div class="month-total-row">
+          <span class="month-total-label" data-i18n="monthTotal"
+            >За месяц</span
+          >
+          <span class="month-total" id="monthTotal">0 ₽</span>
+        </div>
+        <div class="month-stats">
+          <span id="monthCount"></span>
+        </div>
+      </footer>
+    </div>
+
+    <dialog
+      id="dayDialog"
+      class="sheet"
+      aria-labelledby="dayDialogTitle"
+    >
+      <form id="dayForm" class="sheet-form" novalidate>
+        <header class="sheet-head">
+          <h2 id="dayDialogTitle"></h2>
+          <button
+            type="button"
+            class="icon-btn close-btn"
+            id="dayDialogClose"
+            aria-label="Закрыть"
+            data-i18n-aria-label="close"
+          >
+            ×
+          </button>
+        </header>
+
+        <section class="quick-section" id="quickSection" hidden>
+          <p class="field-label" data-i18n="quickPick">Быстрый выбор</p>
+          <div class="quick-list" id="quickList"></div>
+        </section>
+
+        <label class="field">
+          <span class="field-label" data-i18n="baseLabel"
+            >Сумма за день</span
+          >
+          <div class="input-wrap">
+            <input
+              id="baseInput"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              aria-describedby="dayError"
+            />
+            <span class="input-suffix">₽</span>
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="field-label" data-i18n="commentLabel"
+            >Комментарий</span
+          >
+          <input
+            id="commentInput"
+            type="text"
+            maxlength="200"
+            autocomplete="off"
+            placeholder="например, на двух"
+            data-i18n-placeholder="commentPlaceholder"
+          />
+        </label>
+
+        <fieldset class="field fieldset">
+          <legend class="field-label" data-i18n="supplement">Доплата</legend>
+          <div class="segmented" id="supplementModes" role="group">
+            <button
+              type="button"
+              data-mode="none"
+              data-i18n="supplementNone"
+            >
+              Нет
+            </button>
+            <button type="button" data-mode="sum" data-i18n="supplementSum">
+              Сумма
+            </button>
+            <button
+              type="button"
+              data-mode="percent"
+              data-i18n="supplementPercent"
+            >
+              Процент
+            </button>
+          </div>
+          <div class="input-wrap" id="supplementWrap" hidden>
+            <input
+              id="supplementInput"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+            />
+            <span class="input-suffix" id="supplementUnit">₽</span>
+          </div>
+        </fieldset>
+
+        <p class="auto-note" id="autoNote" hidden></p>
+
+        <div class="day-preview">
+          <span class="field-label" data-i18n="total">Итого</span>
+          <strong id="dayTotalPreview">—</strong>
+        </div>
+
+        <p class="form-error" id="dayError" role="alert" hidden></p>
+
+        <footer class="sheet-actions">
+          <button
+            type="button"
+            class="btn ghost danger"
+            id="dayDelete"
+            data-i18n="delete"
+            hidden
+          >
+            Удалить
+          </button>
+          <span class="spacer"></span>
+          <button
+            type="button"
+            class="btn ghost"
+            id="dayCancel"
+            data-i18n="cancel"
+          >
+            Отмена
+          </button>
+          <button type="submit" class="btn primary" data-i18n="save">
+            Сохранить
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog
+      id="settingsDialog"
+      class="sheet"
+      aria-labelledby="settingsTitle"
+    >
+      <div class="sheet-form">
+        <header class="sheet-head">
+          <h2 id="settingsTitle" data-i18n="settingsTitle">Настройки</h2>
+          <button
+            type="button"
+            class="icon-btn close-btn"
+            id="settingsClose"
+            aria-label="Закрыть"
+            data-i18n-aria-label="close"
+          >
+            ×
+          </button>
+        </header>
+
+        <section class="settings-section">
+          <h3 class="field-label" data-i18n="theme">Тема</h3>
+          <div class="segmented" id="themeModes" role="group">
+            <button
+              type="button"
+              data-theme="light"
+              data-i18n="themeLight"
+            >
+              Светлая
+            </button>
+            <button type="button" data-theme="dark" data-i18n="themeDark">
+              Тёмная
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="field-label" data-i18n="weekendRule">
+            Доплата за выходные и праздники
+          </h3>
+          <div class="segmented" id="weekendModes" role="group">
+            <button type="button" data-mode="none" data-i18n="weekendNone">
+              Нет
+            </button>
+            <button type="button" data-mode="sum" data-i18n="weekendSum">
+              Сумма
+            </button>
+            <button
+              type="button"
+              data-mode="percent"
+              data-i18n="weekendPercent"
+            >
+              Процент
+            </button>
+          </div>
+          <label class="field" id="weekendValueWrap" hidden>
+            <span class="field-label" data-i18n="weekendValue"
+              >Размер доплаты</span
+            >
+            <div class="input-wrap">
+              <input
+                id="weekendValueInput"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+              />
+              <span class="input-suffix" id="weekendUnit">%</span>
+            </div>
+          </label>
+        </section>
+
+        <section class="settings-section buttons-section">
+          <button
+            type="button"
+            class="btn ghost"
+            id="exportButton"
+            data-i18n="exportData"
+          >
+            Экспорт JSON
+          </button>
+          <button
+            type="button"
+            class="btn ghost"
+            id="importButton"
+            data-i18n="importData"
+          >
+            Импорт JSON
+          </button>
+          <input
+            type="file"
+            id="importInput"
+            accept="application/json,.json"
+            hidden
+          />
+        </section>
+
+        <section class="settings-section">
+          <button
+            type="button"
+            class="btn primary full"
+            id="installButton"
+            data-i18n="install"
+          >
+            Установить приложение
+          </button>
+        </section>
+
+        <footer class="settings-footer">
+          <span class="brand" data-i18n="aboutBrand">HowDay · График смен</span>
+          <button
+            type="button"
+            class="btn ghost"
+            id="settingsCloseBottom"
+            data-i18n="close"
+          >
+            Закрыть
+          </button>
+        </footer>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

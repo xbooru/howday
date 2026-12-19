@@ -1,0 +1,267 @@
+import * as storage from "./storage.js";
+import { toDateKey, parseDateKey } from "./calc.js";
+import { t, setLocale } from "./i18n.js";
+import {
+  initStaticText,
+  renderCalendar,
+  renderSummary,
+  openDayDialog,
+  openSettingsDialog,
+  showToast,
+} from "./ui.js";
+
+let state = storage.loadState();
+let todayKey = toDateKey(new Date());
+const startDate = new Date();
+let view = {
+  year: startDate.getFullYear(),
+  month: startDate.getMonth(),
+};
+let selectedKey = null;
+let deferredInstallPrompt = null;
+
+const byId = (id) => document.getElementById(id);
+
+function isStandalone() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function applyTheme(theme = state.settings.theme) {
+  const actual = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = actual;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute("content", actual === "dark" ? "#101410" : "#F3EFE7");
+  }
+}
+
+function render() {
+  renderCalendar({
+    year: view.year,
+    month: view.month,
+    selectedKey,
+    todayKey,
+    state,
+  });
+  renderSummary({
+    state,
+    year: view.year,
+    month: view.month,
+    todayKey,
+  });
+}
+
+function persist() {
+  if (!storage.saveState(state)) {
+    showToast(t("storageError"));
+  }
+}
+
+function rememberRecent(base, comment) {
+  const clean = comment.trim().slice(0, 200);
+  const existing = state.recent.find(
+    (item) => item.base === base && item.comment === clean,
+  );
+  if (existing) {
+    existing.count += 1;
+    existing.lastUsed = Date.now();
+  } else {
+    state.recent.push({
+      base,
+      comment: clean,
+      count: 1,
+      lastUsed: Date.now(),
+    });
+  }
+  state.recent.sort(
+    (a, b) => b.count - a.count || b.lastUsed - a.lastUsed,
+  );
+  state.recent = state.recent.slice(0, 12);
+}
+
+function showMonth(year, month) {
+  view = { year, month };
+  selectedKey = null;
+  render();
+}
+
+function shiftMonth(delta) {
+  const date = new Date(view.year, view.month + delta, 1);
+  showMonth(date.getFullYear(), date.getMonth());
+}
+
+function shiftYear(delta) {
+  showMonth(view.year + delta, view.month);
+}
+
+function openDay(dateKey) {
+  const date = parseDateKey(dateKey);
+  view = { year: date.getFullYear(), month: date.getMonth() };
+  selectedKey = dateKey;
+  render();
+
+  openDayDialog({
+    dateKey,
+    shift: state.shifts[dateKey] || null,
+    recent: state.recent,
+    settings: state.settings,
+    onSave(payload) {
+      state.shifts[dateKey] = {
+        type: "day",
+        ...payload,
+      };
+      rememberRecent(payload.base, payload.comment);
+      persist();
+      render();
+    },
+    onDelete() {
+      delete state.shifts[dateKey];
+      persist();
+      render();
+    },
+  });
+}
+
+function exportData() {
+  const blob = new Blob([storage.exportState(state)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `howday-${todayKey}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importData(text) {
+  if (!window.confirm(t("importConfirm"))) return false;
+  try {
+    const imported = storage.importState(text);
+    state = imported;
+    setLocale(state.settings.locale || "ru");
+    applyTheme();
+    initStaticText();
+    selectedKey = null;
+    persist();
+    render();
+    showToast(t("importSuccess"));
+    return true;
+  } catch (error) {
+    console.warn("HowDay: импорт не удался", error);
+    window.alert(t("importError"));
+    return false;
+  }
+}
+
+async function installApp() {
+  if (deferredInstallPrompt) {
+    const prompt = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      await prompt.prompt();
+      await prompt.userChoice;
+    } catch (error) {
+      console.warn("HowDay: установка не удалась", error);
+    }
+    return;
+  }
+  window.alert(t("installInstructions"));
+}
+
+function openSettings() {
+  openSettingsDialog({
+    state,
+    installed: isStandalone(),
+    onTheme(theme) {
+      state.settings.theme = theme;
+      applyTheme();
+      persist();
+    },
+    onWeekend(mode, value) {
+      const numeric = Math.max(0, Math.floor(Number(value) || 0));
+      state.settings.weekendSupplement = {
+        mode,
+        value: mode === "percent" ? Math.min(numeric, 1000) : numeric,
+      };
+      persist();
+      render();
+    },
+    onExport: exportData,
+    onImport: importData,
+    onInstall: installApp,
+  });
+}
+
+function refreshToday() {
+  const current = toDateKey(new Date());
+  if (current === todayKey) return;
+  todayKey = current;
+  render();
+}
+
+function bindEvents() {
+  byId("prevMonth").onclick = () => shiftMonth(-1);
+  byId("nextMonth").onclick = () => shiftMonth(1);
+  byId("prevYear").onclick = () => shiftYear(-1);
+  byId("nextYear").onclick = () => shiftYear(1);
+  byId("addButton").onclick = () => openDay(todayKey);
+  byId("todayRow").onclick = () => openDay(todayKey);
+  byId("settingsButton").onclick = openSettings;
+  byId("days").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-date]");
+    if (button) openDay(button.dataset.date);
+  });
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    showToast(t("installInstalled"));
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshToday();
+  });
+  setInterval(refreshToday, 60000);
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("./sw.js", {
+        scope: "./",
+        updateViaCache: "none",
+      });
+      registration.update().catch(() => {});
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) registration.update().catch(() => {});
+      });
+    } catch (error) {
+      console.warn("HowDay: service worker не зарегистрирован", error);
+    }
+  });
+}
+
+function init() {
+  setLocale(state.settings.locale || "ru");
+  initStaticText();
+  applyTheme();
+  bindEvents();
+  render();
+  registerServiceWorker();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init, { once: true });
+} else {
+  init();
+}
