@@ -243,6 +243,10 @@ input:focus-visible {
 }
 
 .month-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   text-align: center;
 }
 
@@ -256,12 +260,21 @@ input:focus-visible {
 }
 
 .month-name {
-  margin-top: 10px;
+  margin: 0;
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+.year-vertical {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  writing-mode: vertical-rl;
 }
 
 .weekdays,

@@ -60,26 +60,10 @@
         >
           +
         </button>
-        <div class="year-switch">
-          <button
-            type="button"
-            class="year-arrow"
-            id="prevYear"
-            aria-label="Предыдущий год"
-            data-i18n-aria-label="prevYear"
-          >
-            ‹
-          </button>
-          <span class="year" id="year">2026</span>
-          <button
-            type="button"
-            class="year-arrow"
-            id="nextYear"
-            aria-label="Следующий год"
-            data-i18n-aria-label="nextYear"
-          >
-            ›
-          </button>
+        <div class="topbar-spacer">
+          <!-- Compatibility with older cached JS that still binds year buttons. -->
+          <button type="button" id="prevYear" hidden>‹</button>
+          <button type="button" id="nextYear" hidden>›</button>
         </div>
         <div class="topbar-actions">
           <button
@@ -117,8 +101,9 @@
               ‹
             </button>
             <div class="month-title">
+              <div class="month-name" id="monthName">дек</div>
               <div class="month-number" id="monthNumber">12</div>
-              <div class="month-name" id="monthName">декабрь</div>
+              <span class="year-vertical" id="year">2026</span>
             </div>
             <button
               type="button"
