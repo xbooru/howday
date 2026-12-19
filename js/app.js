@@ -7,10 +7,16 @@ import {
   renderSummary,
   openDayDialog,
   openSettingsDialog,
+  openUpdateDialog,
   showToast,
   animateMonthTotal,
 } from "./ui.js";
 
+const RELEASE = globalThis.HOWDAY_RELEASE || {
+  version: "0.0.0",
+  changes: [],
+};
+const SEEN_VERSION_KEY = "howday_seen_version";
 let state = storage.loadState();
 let todayKey = toDateKey(new Date());
 const startDate = new Date();
@@ -20,8 +26,140 @@ let view = {
 };
 let selectedKey = null;
 let deferredInstallPrompt = null;
+let updateNotice = null;
 
 const byId = (id) => document.getElementById(id);
+
+function readSeenVersion() {
+  try {
+    return localStorage.getItem(SEEN_VERSION_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeSeenVersion(version) {
+  try {
+    localStorage.setItem(SEEN_VERSION_KEY, version);
+  } catch {
+    // Настройки браузера могут запрещать localStorage: приложение продолжает работать.
+  }
+}
+
+function setUpdateNotice(notice) {
+  updateNotice = notice;
+  const button = byId("updateButton");
+  if (button) button.hidden = false;
+}
+
+function hideUpdateNotice() {
+  updateNotice = null;
+  const button = byId("updateButton");
+  if (button) button.hidden = true;
+}
+
+function checkAppliedUpdate() {
+  const seen = readSeenVersion();
+  const current = RELEASE.version;
+  let hadState = false;
+  try {
+    hadState = localStorage.getItem(storage.STORAGE_KEY) !== null;
+  } catch {
+    hadState = false;
+  }
+
+  if (!seen) {
+    if (hadState && current !== "0.0.0") {
+      setUpdateNotice({
+        mode: "applied",
+        version: current,
+        changes: RELEASE.changes,
+      });
+    } else {
+      writeSeenVersion(current);
+    }
+    return;
+  }
+  if (seen !== current) {
+    setUpdateNotice({
+      mode: "applied",
+      version: current,
+      changes: RELEASE.changes,
+    });
+  }
+}
+
+function requestWorkerRelease(worker) {
+  return new Promise((resolve) => {
+    if (!worker) {
+      resolve(null);
+      return;
+    }
+    try {
+      const channel = new MessageChannel();
+      const timer = setTimeout(() => resolve(null), 700);
+      channel.port1.onmessage = (event) => {
+        clearTimeout(timer);
+        resolve(event.data);
+      };
+      worker.postMessage({ type: "GET_VERSION" }, [channel.port2]);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function showWaitingUpdate(worker) {
+  if (!worker || !navigator.serviceWorker.controller) return;
+  requestWorkerRelease(worker).then((info) => {
+    setUpdateNotice({
+      mode: "waiting",
+      worker,
+      version: info?.version || "",
+      changes: Array.isArray(info?.changes) ? info.changes : [],
+    });
+  });
+}
+
+function applyWaitingUpdate(notice) {
+  if (!notice?.worker) return;
+  if (notice.version) writeSeenVersion(notice.version);
+  hideUpdateNotice();
+  notice.worker.postMessage({ type: "SKIP_WAITING" });
+  let reloaded = false;
+  const reload = () => {
+    if (reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", reload, {
+    once: true,
+  });
+  setTimeout(reload, 1500);
+}
+
+function acknowledgeAppliedUpdate(notice) {
+  writeSeenVersion(notice.version || RELEASE.version);
+  hideUpdateNotice();
+}
+
+function openUpdateNotice() {
+  if (!updateNotice) return;
+  const notice = updateNotice;
+  openUpdateDialog({
+    version: notice.version,
+    changes: notice.changes,
+    applied: notice.mode === "applied",
+    onApply() {
+      if (notice.mode === "waiting") {
+        applyWaitingUpdate(notice);
+      } else {
+        acknowledgeAppliedUpdate(notice);
+      }
+    },
+    onLater() {},
+  });
+}
 
 function isStandalone() {
   return (
@@ -217,6 +355,7 @@ function bindEvents() {
   byId("addButton").onclick = () => openDay(todayKey);
   byId("todayRow").onclick = () => openDay(todayKey);
   byId("settingsButton").onclick = openSettings;
+  byId("updateButton").onclick = openUpdateNotice;
   byId("days").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-date]");
     if (button) openDay(button.dataset.date);
@@ -249,10 +388,28 @@ function registerServiceWorker() {
           updateViaCache: "none",
         },
       );
+      registration.addEventListener("updatefound", () => {
+        const worker = registration.installing;
+        if (!worker) return;
+        worker.addEventListener("statechange", () => {
+          if (
+            worker.state === "installed" &&
+            navigator.serviceWorker.controller
+          ) {
+            showWaitingUpdate(worker);
+          }
+        });
+      });
+      if (registration.waiting) {
+        showWaitingUpdate(registration.waiting);
+      }
       registration.update().catch(() => {});
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) registration.update().catch(() => {});
       });
+      setInterval(() => {
+        registration.update().catch(() => {});
+      }, 5 * 60 * 1000);
     } catch (error) {
       console.warn("HowDay: service worker не зарегистрирован", error);
     }
@@ -265,6 +422,7 @@ function init() {
   applyTheme();
   bindEvents();
   render();
+  checkAppliedUpdate();
   registerServiceWorker();
 }
 

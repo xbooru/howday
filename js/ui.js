@@ -457,6 +457,63 @@ export function openSettingsDialog({
   dialog.showModal();
 }
 
+export function openUpdateDialog({
+  version,
+  changes,
+  applied,
+  onApply,
+  onLater,
+}) {
+  const dialog = byId("updateDialog");
+  const title = byId("updateTitle");
+  const versionElement = byId("updateVersion");
+  const list = byId("updateChanges");
+  const applyButton = byId("updateApply");
+  const laterButton = byId("updateLater");
+
+  title.textContent = t(applied ? "appUpdatedTitle" : "updateTitle");
+  versionElement.textContent = version
+    ? t("updateVersion", { version })
+    : "";
+  versionElement.hidden = !version;
+
+  list.replaceChildren();
+  const entries =
+    Array.isArray(changes) && changes.length
+      ? changes
+      : [t("updateFallback")];
+  for (const change of entries) {
+    const item = document.createElement("li");
+    item.textContent = change;
+    list.append(item);
+  }
+
+  applyButton.textContent = t(applied ? "updateOk" : "updateApply");
+  laterButton.textContent = t("updateLater");
+  applyButton.onclick = () => {
+    dialog.close();
+    onApply?.();
+  };
+  laterButton.onclick = () => {
+    dialog.close();
+    onLater?.();
+  };
+  const close = () => {
+    dialog.close();
+    onLater?.();
+  };
+  byId("updateClose").onclick = close;
+  dialog.oncancel = (event) => {
+    event.preventDefault();
+    close();
+  };
+  dialog.onclick = (event) => {
+    if (event.target === dialog) close();
+  };
+
+  dialog.showModal();
+}
+
 let toastTimer;
 export function showToast(message) {
   const toast = byId("toast");

@@ -1,4 +1,12 @@
-const CACHE = "howday-v0.1.2";
+const RELEASE = {
+  version: "0.2.0",
+  changes: [
+    "Сумма за месяц стала крупнее, номер месяца — чуть меньше.",
+    "Рядом с настройками появилась анимированная иконка обновления.",
+    "В окне обновления — версия, список изменений и кнопки «Применить» / «Позже».",
+  ],
+};
+const CACHE = `howday-v${RELEASE.version}`;
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +19,7 @@ const ASSETS = [
   "./js/calc.js",
   "./js/storage.js",
   "./js/i18n.js",
+  "./js/version.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -21,10 +30,7 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting()),
+    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)),
   );
 });
 
@@ -80,4 +86,20 @@ self.addEventListener("fetch", (event) => {
       }
     })(),
   );
+});
+
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+    return;
+  }
+  if (data.type === "GET_VERSION") {
+    const port = event.ports?.[0];
+    if (port) {
+      port.postMessage(RELEASE);
+    } else if (event.source) {
+      event.source.postMessage(RELEASE);
+    }
+  }
 });
