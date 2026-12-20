@@ -29,6 +29,18 @@ let updateNotice = null;
 
 const byId = (id) => document.getElementById(id);
 
+function isNewerVersion(candidate, base) {
+  const a = String(candidate || "").split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const b = String(base || "").split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const length = Math.max(a.length, b.length);
+  for (let index = 0; index < length; index += 1) {
+    const x = a[index] || 0;
+    const y = b[index] || 0;
+    if (x !== y) return x > y;
+  }
+  return false;
+}
+
 function readSeenVersion() {
   try {
     return localStorage.getItem(SEEN_VERSION_KEY);
@@ -79,7 +91,7 @@ function checkAppliedUpdate() {
     }
     return;
   }
-  if (seen !== current) {
+  if (isNewerVersion(current, seen)) {
     setUpdateNotice({
       mode: "applied",
       version: current,
@@ -111,10 +123,12 @@ function requestWorkerRelease(worker) {
 function showWaitingUpdate(worker) {
   if (!worker || !navigator.serviceWorker.controller) return;
   requestWorkerRelease(worker).then((info) => {
+    const version = info?.version || "";
+    if (version && !isNewerVersion(version, RELEASE.version)) return;
     setUpdateNotice({
       mode: "waiting",
       worker,
-      version: info?.version || "",
+      version,
       changes: Array.isArray(info?.changes) ? info.changes : [],
     });
   });

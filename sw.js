@@ -1,7 +1,7 @@
 const RELEASE = {
-  version: "0.2.14",
+  version: "0.2.15",
   changes: [
-    "Шапка месяца: убран верхний отступ, число увеличено, месяц и год выровнены по высоте числа.",
+    "Исправлены обновления: после новой версии больше не приходят старые.",
   ],
 };
 const CACHE = `howday-v${RELEASE.version}`;
@@ -27,9 +27,39 @@ const ASSETS = [
   "./fonts/montserrat-latin.woff2",
 ];
 
+function compareVersions(left, right) {
+  const a = String(left).split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const b = String(right).split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const length = Math.max(a.length, b.length);
+  for (let index = 0; index < length; index += 1) {
+    const x = a[index] || 0;
+    const y = b[index] || 0;
+    if (x !== y) return x > y ? 1 : -1;
+  }
+  return 0;
+}
+
+function versionedRequest(asset) {
+  const url = new URL(asset, self.registration.scope);
+  url.searchParams.set("v", RELEASE.version);
+  return new Request(url, { cache: "reload" });
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)),
+    (async () => {
+      const keys = await caches.keys();
+      const newerCache = keys.some(
+        (key) =>
+          key.startsWith("howday-v") &&
+          compareVersions(key.slice("howday-v".length), RELEASE.version) > 0,
+      );
+      if (newerCache) {
+        throw new Error(`Stale HowDay service worker: ${RELEASE.version}`);
+      }
+      const cache = await caches.open(CACHE);
+      await cache.addAll(ASSETS.map(versionedRequest));
+    })(),
   );
 });
 
@@ -57,16 +87,7 @@ self.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(request, { ignoreSearch: true });
-      if (cached) {
-        fetch(request)
-          .then((response) => {
-            if (response && response.ok && response.type === "basic") {
-              cache.put(request, response.clone()).catch(() => {});
-            }
-          })
-          .catch(() => {});
-        return cached;
-      }
+      if (cached) return cached;
       try {
         const response = await fetch(request);
         if (response && response.ok && response.type === "basic") {
@@ -75,7 +96,9 @@ self.addEventListener("fetch", (event) => {
         return response;
       } catch {
         if (request.mode === "navigate") {
-          const fallback = await cache.match("./index.html");
+          const fallback = await cache.match("./index.html", {
+            ignoreSearch: true,
+          });
           if (fallback) return fallback;
         }
         return new Response("Нет подключения к интернету", {
