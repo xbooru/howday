@@ -131,11 +131,17 @@ input:focus-visible {
   width: 46px;
   height: 46px;
   justify-self: start;
-  border: 1px solid var(--border-input);
-  background: transparent;
-  color: var(--ink);
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: 30px;
   font-weight: 500;
+}
+
+.icon-btn.plus.is-quiet {
+  border-color: var(--border-input);
+  background: transparent;
+  color: var(--ink);
 }
 
 .year-switch {
@@ -414,17 +420,18 @@ input:focus-visible {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--accent);
-  color: var(--accent-ink);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
   font-size: 21px;
   font-weight: 600;
   line-height: 1;
 }
 
 .today-row.has-shift .today-mark {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--ink);
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .month-total-row {
