@@ -29,6 +29,8 @@
   --border-input: #8b8578;
   --accent: #c9f26b;
   --accent-ink: #141a0e;
+  --event: #ffe15a;
+  --event-ink: #141a0e;
   --weekend: #b53a35;
   --on-weekend: #fff;
   --shadow: 0 24px 50px rgba(48, 47, 44, 0.14);
@@ -46,6 +48,8 @@
   --border-input: #8b8578;
   --accent: #c9f26b;
   --accent-ink: #141a0e;
+  --event: #ffe15a;
+  --event-ink: #141a0e;
   --weekend: #ff8079;
   --on-weekend: #302f2c;
   --shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
@@ -250,11 +254,23 @@ input:focus-visible {
 
 .month-title {
   --month-number-size: clamp(60px, 18vw, 80px);
+  position: relative;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   text-align: center;
+}
+
+.month-title .year {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
 }
 
 .month-number {
@@ -264,25 +280,6 @@ input:focus-visible {
   line-height: 0.86;
   letter-spacing: -0.07em;
   font-variant-numeric: proportional-nums;
-  margin-right: 0.06em;
-}
-
-.month-name {
-  margin: 0;
-  color: var(--muted);
-  font-size: calc(var(--month-number-size) * 0.295);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  writing-mode: vertical-rl;
-}
-
-.year-vertical {
-  color: var(--muted);
-  font-size: calc(var(--month-number-size) * 0.259);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  writing-mode: vertical-rl;
 }
 
 .weekdays,
@@ -349,25 +346,20 @@ input:focus-visible {
   opacity: 0.35;
 }
 
+.day.has-event {
+  border-radius: 0;
+  background: var(--event);
+  color: var(--event-ink);
+}
+
 .day.is-today {
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--accent);
   color: var(--accent-ink);
 }
 
-.day.has-event::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.day.is-today.has-event::after {
-  background: var(--accent-ink);
+.day.is-today.has-event {
+  box-shadow: 0 0 0 2px var(--event);
 }
 
 .summary {
