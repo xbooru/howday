@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Сброс кэша — HowDay</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #efede3;
+        color: #302f2c;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+      }
+      p {
+        max-width: 320px;
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <main><p id="message">Сбрасываю устаревший кэш…</p></main>
+    <script>
+      (async () => {
+        const message = document.getElementById("message");
+        try {
+          if ("serviceWorker" in navigator) {
+            const registrations =
+              await navigator.serviceWorker.getRegistrations();
+            await Promise.all(
+              registrations.map((registration) => registration.unregister()),
+            );
+          }
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+          message.textContent = "Кэш сброшен. Открываю приложение…";
+          location.replace("../app/?reset=" + Date.now());
+        } catch (error) {
+          message.textContent =
+            "Не получилось сбросить кэш. Обнови страницу ещё раз.";
+        }
+      })();
+    </script>
+  </body>
+</html>

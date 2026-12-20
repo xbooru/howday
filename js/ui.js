@@ -80,6 +80,7 @@ export function renderCalendar({ year, month, todayKey, state }) {
     button.dataset.date = key;
     button.textContent = String(day);
 
+    if (summary.hasShift) button.classList.add("has-shift");
     if (isRedDay(key)) button.classList.add("is-red");
     if (key === todayKey) button.classList.add("is-today");
 
@@ -196,6 +197,7 @@ export function openDayDialog({
   settings,
   onSave,
   onDelete,
+  onDeleteRecent,
 }) {
   const dialog = byId("dayDialog");
   const form = byId("dayForm");
@@ -212,6 +214,7 @@ export function openDayDialog({
   const error = byId("dayError");
   const quickSection = byId("quickSection");
   const quickList = byId("quickList");
+  const detailsSection = byId("dayDetails");
   const deleteButton = byId("dayDelete");
 
   const formattedDate = formatDateLong(dateKey);
@@ -285,27 +288,84 @@ export function openDayDialog({
     };
   }
 
-  quickList.replaceChildren();
-  quickSection.hidden = !recent || recent.length === 0;
-  for (const item of (recent || []).slice(0, 8)) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "quick-item";
-    const amount = document.createElement("span");
-    amount.className = "quick-amount";
-    amount.textContent = formatMoney(item.base, localeTag());
-    const comment = document.createElement("span");
-    comment.className = "quick-comment";
-    comment.textContent = item.comment;
-    button.append(amount, comment);
-    button.onclick = () => {
-      baseInput.value = String(item.base);
-      commentInput.value = item.comment;
-      hideError();
-      updatePreview();
-    };
-    quickList.append(button);
+  let recentItems = (recent || []).slice(0, 8);
+
+  function renderQuickItems() {
+    quickList.replaceChildren();
+    quickSection.hidden = recentItems.length === 0;
+
+    for (const item of recentItems) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "quick-item";
+      const amountText = formatMoney(item.base, localeTag());
+      const label = item.comment ? `${amountText} · ${item.comment}` : amountText;
+      const amount = document.createElement("span");
+      amount.className = "quick-amount";
+      amount.textContent = amountText;
+      const comment = document.createElement("span");
+      comment.className = "quick-comment";
+      comment.textContent = item.comment;
+      button.append(amount, comment);
+
+      let pressTimer = 0;
+      let pressStart = null;
+      let longPressTriggered = false;
+
+      function cancelPress() {
+        if (pressTimer) window.clearTimeout(pressTimer);
+        pressTimer = 0;
+        button.classList.remove("is-holding");
+      }
+
+      button.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        longPressTriggered = false;
+        pressStart = { x: event.clientX, y: event.clientY };
+        button.classList.add("is-holding");
+        pressTimer = window.setTimeout(() => {
+          pressTimer = 0;
+          longPressTriggered = true;
+          button.classList.remove("is-holding");
+          if (!window.confirm(t("confirmDeleteQuick", { label }))) return;
+          recentItems = recentItems.filter((candidate) => candidate !== item);
+          onDeleteRecent?.(item);
+          renderQuickItems();
+        }, 550);
+      });
+
+      button.addEventListener("pointerup", cancelPress);
+      button.addEventListener("pointercancel", cancelPress);
+      button.addEventListener("pointerleave", cancelPress);
+      button.addEventListener("pointermove", (event) => {
+        if (!pressStart) return;
+        if (
+          Math.hypot(
+            event.clientX - pressStart.x,
+            event.clientY - pressStart.y,
+          ) > 8
+        ) {
+          cancelPress();
+        }
+      });
+      button.addEventListener("contextmenu", (event) => event.preventDefault());
+      button.onclick = (event) => {
+        if (longPressTriggered) {
+          event.preventDefault();
+          longPressTriggered = false;
+          return;
+        }
+        baseInput.value = String(item.base);
+        commentInput.value = item.comment;
+        if (item.comment) detailsSection.open = true;
+        hideError();
+        updatePreview();
+      };
+      quickList.append(button);
+    }
   }
+
+  renderQuickItems();
 
   baseInput.value = shift ? String(shift.base) : "";
   commentInput.value = shift?.comment || "";
@@ -313,6 +373,9 @@ export function openDayDialog({
     shift && shift.supplementMode !== "none"
       ? String(shift.supplementValue || "")
       : "";
+  detailsSection.open = Boolean(
+    shift && (shift.comment || shift.supplementMode !== "none"),
+  );
   deleteButton.hidden = !shift;
 
   baseInput.oninput = () => {

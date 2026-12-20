@@ -235,6 +235,15 @@ function rememberRecent(base, comment) {
   state.recent = state.recent.slice(0, 12);
 }
 
+function forgetRecent(base, comment) {
+  const next = state.recent.filter(
+    (item) => item.base !== base || item.comment !== comment,
+  );
+  if (next.length === state.recent.length) return;
+  state.recent = next;
+  persist();
+}
+
 function showMonth(year, month) {
   view = { year, month };
   render();
@@ -271,6 +280,9 @@ function openDay(dateKey) {
       delete state.shifts[dateKey];
       persist();
       render();
+    },
+    onDeleteRecent(item) {
+      forgetRecent(item.base, item.comment);
     },
   });
 }
