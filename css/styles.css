@@ -216,11 +216,11 @@ input:focus-visible {
 
 .content {
   flex: 1;
-  padding: 8px 0 12px;
+  padding: 0 0 12px;
 }
 
 .calendar-card {
-  padding: 8px 0 0;
+  padding: 0;
 }
 
 .month-nav {
@@ -243,6 +243,7 @@ input:focus-visible {
 }
 
 .month-title {
+  --month-number-size: clamp(60px, 18vw, 80px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -252,7 +253,7 @@ input:focus-visible {
 
 .month-number {
   color: var(--ink);
-  font-size: clamp(54px, 16vw, 72px);
+  font-size: var(--month-number-size);
   font-weight: 600;
   line-height: 0.86;
   letter-spacing: -0.07em;
@@ -262,7 +263,7 @@ input:focus-visible {
 .month-name {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(var(--month-number-size) * 0.295);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -271,7 +272,7 @@ input:focus-visible {
 
 .year-vertical {
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(var(--month-number-size) * 0.259);
   font-weight: 600;
   letter-spacing: 0.08em;
   writing-mode: vertical-rl;

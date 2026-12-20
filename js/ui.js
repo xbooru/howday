@@ -45,10 +45,65 @@ function parseIntegerField(value) {
   return Number.isSafeInteger(number) ? number : null;
 }
 
+let headerMeasureContext = null;
+let headerFitFrame = 0;
+
+function numberInkHeight(element) {
+  const style = getComputedStyle(element);
+  if (!headerMeasureContext) {
+    headerMeasureContext = document.createElement("canvas").getContext("2d");
+  }
+  if (headerMeasureContext) {
+    headerMeasureContext.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const metrics = headerMeasureContext.measureText(element.textContent || "");
+    const ink =
+      (metrics.actualBoundingBoxAscent || 0) +
+      (metrics.actualBoundingBoxDescent || 0);
+    if (ink > 0) return ink;
+  }
+  return (parseFloat(style.fontSize) || 0) * 0.72;
+}
+
+function fitLabelHeight(element, targetHeight) {
+  element.style.fontSize = "";
+  const baseSize = parseFloat(getComputedStyle(element).fontSize) || 0;
+  const baseHeight = element.getBoundingClientRect().height;
+  if (!baseSize || !baseHeight || !targetHeight) return;
+  element.style.fontSize = `${((baseSize * targetHeight) / baseHeight).toFixed(2)}px`;
+}
+
+function fitMonthTitle() {
+  const number = byId("monthNumber");
+  const month = byId("monthName");
+  const year = byId("year");
+  if (!number || !month || !year) return;
+  const target = numberInkHeight(number);
+  if (!target) return;
+  fitLabelHeight(month, target);
+  fitLabelHeight(year, target);
+}
+
+function scheduleHeaderFit() {
+  if (headerFitFrame) return;
+  headerFitFrame = requestAnimationFrame(() => {
+    headerFitFrame = 0;
+    fitMonthTitle();
+  });
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("resize", scheduleHeaderFit, { passive: true });
+  if (document.fonts) {
+    document.fonts.ready.then(scheduleHeaderFit);
+    document.fonts.addEventListener?.("loadingdone", scheduleHeaderFit);
+  }
+}
+
 export function renderCalendar({ year, month, todayKey, state }) {
   byId("year").textContent = String(year);
   byId("monthNumber").textContent = String(month + 1);
   byId("monthName").textContent = monthName(month).slice(0, 3);
+  scheduleHeaderFit();
 
   const weekdays = byId("weekdays");
   weekdays.replaceChildren();
