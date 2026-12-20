@@ -14,6 +14,8 @@ export const dictionaries = {
     quickPick: "Быстрый выбор",
     detailsToggle: "Добавить детали",
     baseLabel: "Сумма за день",
+    eventLabel: "Событие",
+    eventPlaceholder: "например, день рождения",
     commentLabel: "Комментарий",
     commentPlaceholder: "например, на двух",
     supplement: "Доплата",

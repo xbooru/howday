@@ -15,6 +15,7 @@ export function defaultState() {
       schedulePreset: "2/2",
     },
     shifts: {},
+    events: {},
     recent: [],
   };
 }
@@ -68,6 +69,17 @@ function normalizeRecent(recent) {
   }
   result.sort((a, b) => b.count - a.count || b.lastUsed - a.lastUsed);
   return result.slice(0, 12);
+}
+
+function normalizeEvent(value) {
+  const source =
+    typeof value === "string"
+      ? value
+      : isPlainObject(value) && typeof value.text === "string"
+        ? value.text
+        : "";
+  const text = source.trim().slice(0, 120);
+  return text ? { text } : null;
 }
 
 function normalizeSettings(settings) {
@@ -130,10 +142,20 @@ export function migrateState(raw) {
     }
   }
 
+  const events = {};
+  if (isPlainObject(raw.events)) {
+    for (const [key, value] of Object.entries(raw.events)) {
+      if (!isValidDateKey(key)) continue;
+      const event = normalizeEvent(value);
+      if (event) events[key] = event;
+    }
+  }
+
   return {
     version: CURRENT_VERSION,
     settings: normalizeSettings(raw.settings),
     shifts,
+    events,
     recent: normalizeRecent(raw.recent),
   };
 }

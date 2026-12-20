@@ -276,22 +276,36 @@ function openDay(dateKey) {
   openDayDialog({
     dateKey,
     shift: state.shifts[dateKey] || null,
+    event: state.events[dateKey] || null,
     recent: state.recent,
     settings: state.settings,
     onSave(payload) {
       const before = monthSummary(state, view.year, view.month).total;
-      state.shifts[dateKey] = {
-        type: "day",
-        ...payload,
-      };
-      rememberRecent(payload.base, payload.comment);
+      if (payload.base > 0) {
+        state.shifts[dateKey] = {
+          type: "day",
+          base: payload.base,
+          comment: payload.comment,
+          supplementMode: payload.supplementMode,
+          supplementValue: payload.supplementValue,
+        };
+        rememberRecent(payload.base, payload.comment);
+      }
+      if (payload.event) {
+        state.events[dateKey] = { text: payload.event };
+      } else {
+        delete state.events[dateKey];
+      }
       persist();
       render();
-      const after = monthSummary(state, view.year, view.month).total;
-      animateMonthTotal(before, after);
+      if (payload.base > 0) {
+        const after = monthSummary(state, view.year, view.month).total;
+        animateMonthTotal(before, after);
+      }
     },
     onDelete() {
       delete state.shifts[dateKey];
+      delete state.events[dateKey];
       persist();
       render();
     },

@@ -129,6 +129,7 @@ export function renderCalendar({ year, month, todayKey, state }) {
     const date = new Date(year, month, day);
     const key = toDateKey(date);
     const summary = daySummary(state, key);
+    const event = state.events?.[key] || null;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "day";
@@ -136,11 +137,13 @@ export function renderCalendar({ year, month, todayKey, state }) {
     button.textContent = String(day);
 
     if (summary.hasShift) button.classList.add("has-shift");
+    if (event?.text) button.classList.add("has-event");
     if (isRedDay(key)) button.classList.add("is-red");
     if (key === todayKey) button.classList.add("is-today");
 
     const label = [formatDateLong(key)];
     if (summary.hasShift) label.push(formatMoney(summary.total, localeTag()));
+    if (event?.text) label.push(event.text);
     button.setAttribute("aria-label", label.join(", "));
     daysElement.append(button);
   }
@@ -250,6 +253,7 @@ export function animateMonthTotal(from, to) {
 export function openDayDialog({
   dateKey,
   shift,
+  event,
   recent,
   settings,
   onSave,
@@ -261,6 +265,7 @@ export function openDayDialog({
   const title = byId("dayDialogTitle");
   const baseInput = byId("baseInput");
   const commentInput = byId("commentInput");
+  const eventInput = byId("eventInput");
   const supplementButtons = [
     ...document.querySelectorAll("#supplementModes button"),
   ];
@@ -425,6 +430,7 @@ export function openDayDialog({
   renderQuickItems();
 
   baseInput.value = shift ? String(shift.base) : "";
+  eventInput.value = event?.text || "";
   commentInput.value = shift?.comment || "";
   supplementInput.value =
     shift && shift.supplementMode !== "none"
@@ -433,12 +439,13 @@ export function openDayDialog({
   detailsSection.open = Boolean(
     shift && (shift.comment || shift.supplementMode !== "none"),
   );
-  deleteButton.hidden = !shift;
+  deleteButton.hidden = !shift && !event?.text;
 
   baseInput.oninput = () => {
     hideError();
     updatePreview();
   };
+  eventInput.oninput = hideError;
   commentInput.oninput = hideError;
   supplementInput.oninput = () => {
     hideError();
@@ -447,21 +454,28 @@ export function openDayDialog({
 
   form.onsubmit = (event) => {
     event.preventDefault();
-    const base = parseIntegerField(baseInput.value);
-    if (base === null || base <= 0) {
+    const parsedBase = parseIntegerField(baseInput.value);
+    const hasBase = parsedBase !== null && parsedBase > 0;
+    const eventText = eventInput.value.trim().slice(0, 120);
+    if (!hasBase && !eventText) {
+      showError(t("errorBase"));
+      baseInput.focus();
+      return;
+    }
+    if (!hasBase && shift) {
       showError(t("errorBase"));
       baseInput.focus();
       return;
     }
     let supplementValue = 0;
-    if (mode === "sum") {
+    if (hasBase && mode === "sum") {
       supplementValue = parseIntegerField(supplementInput.value);
       if (supplementValue === null) {
         showError(t("errorSupplement"));
         supplementInput.focus();
         return;
       }
-    } else if (mode === "percent") {
+    } else if (hasBase && mode === "percent") {
       supplementValue = parseIntegerField(supplementInput.value);
       if (supplementValue === null || supplementValue > 1000) {
         showError(t("errorPercent"));
@@ -470,10 +484,11 @@ export function openDayDialog({
       }
     }
     onSave({
-      base,
-      comment: commentInput.value.trim().slice(0, 200),
-      supplementMode: mode,
-      supplementValue: mode === "none" ? 0 : supplementValue,
+      base: hasBase ? parsedBase : 0,
+      comment: hasBase ? commentInput.value.trim().slice(0, 200) : "",
+      supplementMode: hasBase ? mode : "none",
+      supplementValue: hasBase && mode !== "none" ? supplementValue : 0,
+      event: eventText,
     });
     dialog.close();
   };

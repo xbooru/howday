@@ -349,16 +349,25 @@ input:focus-visible {
   opacity: 0.35;
 }
 
-.day.is-today::after {
+.day.is-today {
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.day.has-event::after {
   content: "";
   position: absolute;
-  bottom: 5px;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--accent);
+}
+
+.day.is-today.has-event::after {
+  background: var(--accent-ink);
 }
 
 .summary {
