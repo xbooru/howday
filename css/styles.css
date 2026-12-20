@@ -257,7 +257,8 @@ input:focus-visible {
   font-weight: 600;
   line-height: 0.86;
   letter-spacing: -0.07em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums;
+  margin-right: 0.06em;
 }
 
 .month-name {
