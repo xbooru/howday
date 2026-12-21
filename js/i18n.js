@@ -9,6 +9,7 @@ export const dictionaries = {
     addShift: "Добавить смену",
     settings: "Настройки",
     today: "Сегодня",
+    legendShift: "Смена",
     monthTotal: "За месяц",
     shiftsCount: "Смен: {count}",
     quickPick: "Быстрый выбор",

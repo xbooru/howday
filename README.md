@@ -6,7 +6,7 @@
 - Превью: `https://xbooru.github.io/howday/`
 - Репозиторий: `https://github.com/xbooru/howday`
 
-**Статус:** PWA-версия v0.2.27 (ветка `calendar`). Это рабочий прототип для установки на телефон и проверки направления, а не финальный продукт.
+**Статус:** PWA-версия v0.2.28 (ветка `calendar`). Это рабочий прототип для установки на телефон и проверки направления, а не финальный продукт.
 
 ## Что уже работает
 
@@ -61,7 +61,7 @@ manifest.webmanifest    PWA-манифест
 manifest-dark.webmanifest тёмный PWA-манифест
 sw.js                   service worker
 css/styles.css          стили и темы
-fonts/                  Open Sans (self-host, OFL)
+fonts/                  Open Sans и Urbanist (self-host, OFL)
 icons/                  иконки PWA
 js/i18n.js              строки интерфейса
 js/storage.js           localStorage, нормализация, миграции, импорт/экспорт
@@ -114,6 +114,7 @@ docs/                   ТЗ, решения, дизайн, статус, QA
 
 ## Шрифт
 
-Open Sans, лицензия SIL Open Font License — `fonts/OFL.txt`.
+Open Sans — текст и подписи, лицензия SIL Open Font License — `fonts/OFL.txt`.
+Urbanist — цифры календаря, лицензия SIL Open Font License — `fonts/OFL-Urbanist.txt`.
 
 Старый прототип «График смен» в папке `grafik` остаётся архивом-референсом и в этот проект не переносится.

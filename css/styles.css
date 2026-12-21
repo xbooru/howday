@@ -20,6 +20,17 @@
   U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+@font-face {
+  font-family: "Urbanist";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("../fonts/urbanist-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   color-scheme: light;
   --bg: #efede3;
@@ -236,6 +247,7 @@ input:focus-visible {
 }
 
 .month-nav {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -270,22 +282,26 @@ input:focus-visible {
   justify-content: center;
 }
 
-.topbar-spacer .year {
+.month-nav .year {
+  position: absolute;
+  top: 2px;
+  left: 0;
   min-width: 0;
-  color: var(--muted);
-  font-family: var(--font);
+  color: var(--ink);
+  font-family: "Urbanist", var(--font);
   font-size: 15px;
   font-weight: 500;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
+  text-align: left;
 }
 
 .month-number {
   color: var(--ink);
-  font-family: var(--font);
+  font-family: "Urbanist", var(--font);
   font-size: var(--month-number-size);
-  font-weight: 600;
-  line-height: 0.86;
-  letter-spacing: -0.07em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
   font-variant-numeric: proportional-nums;
 }
 
@@ -310,6 +326,57 @@ input:focus-visible {
   margin-top: 8px;
 }
 
+.calendar-legend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 34px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.calendar-legend .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.legend-swatch {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.legend-swatch--shift {
+  position: relative;
+  border: 1px solid var(--line);
+}
+
+.legend-swatch--shift::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 8px;
+  height: 2px;
+  margin-left: -4px;
+  border-radius: 999px;
+  background: var(--ink);
+  opacity: 0.35;
+}
+
+.legend-swatch--event {
+  background: var(--event);
+}
+
+.legend-swatch--today {
+  background: var(--accent);
+}
+
 .day,
 .day-spacer {
   aspect-ratio: 1;
@@ -322,7 +389,7 @@ input:focus-visible {
   padding: 0;
   background: transparent;
   color: var(--ink);
-  font-family: var(--font);
+  font-family: "Urbanist", var(--font);
   font-size: clamp(19px, 5.4vw, 23px);
   font-weight: 500;
   font-variant-numeric: proportional-nums;

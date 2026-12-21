@@ -1,7 +1,7 @@
 const RELEASE = {
-  version: "0.2.27",
+  version: "0.2.28",
   changes: [
-    "Календарь: увеличены число месяца, числа дней и подписи дней недели.",
+    "Календарь возвращён к Hibi: Urbanist, год слева, легенда под сеткой.",
   ],
 };
 const CACHE = `howday-v${RELEASE.version}`;
@@ -25,6 +25,7 @@ const ASSETS = [
   "./icons/apple-touch-icon.png",
   "./fonts/open-sans-cyrillic.woff2",
   "./fonts/open-sans-latin.woff2",
+  "./fonts/urbanist-latin.woff2",
 ];
 
 function compareVersions(left, right) {
