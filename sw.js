@@ -1,7 +1,7 @@
 const RELEASE = {
-  version: "0.2.28",
+  version: "0.2.29",
   changes: [
-    "Календарь возвращён к Hibi: Urbanist, год слева, легенда под сеткой.",
+    "Календарь: палитра Hibi, смены — бежевые квадраты.",
   ],
 };
 const CACHE = `howday-v${RELEASE.version}`;
