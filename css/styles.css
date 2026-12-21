@@ -425,7 +425,7 @@ input:focus-visible {
   background: transparent;
   color: var(--ink);
   font-family: "Urbanist", var(--font);
-  font-size: max(12px, calc(27 * var(--u)));
+  font-size: max(12px, calc(27 * var(--u) + 1px));
   font-weight: 500;
   line-height: 1;
   font-variant-numeric: proportional-nums;
