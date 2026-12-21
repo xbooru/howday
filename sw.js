@@ -1,7 +1,7 @@
 const RELEASE = {
-  version: "0.2.24",
+  version: "0.2.25",
   changes: [
-    "Строка «Сегодня» скрыта без записи; убраны нижние галочка и круг.",
+    "Календарь: меньше gap, больше отступы по краям, цифры в Inter.",
   ],
 };
 const CACHE = `howday-v${RELEASE.version}`;
@@ -25,6 +25,7 @@ const ASSETS = [
   "./icons/apple-touch-icon.png",
   "./fonts/montserrat-cyrillic.woff2",
   "./fonts/montserrat-latin.woff2",
+  "./fonts/inter-latin.woff2",
 ];
 
 function compareVersions(left, right) {
