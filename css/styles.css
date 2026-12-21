@@ -422,6 +422,8 @@ input:focus-visible {
 
 .summary {
   margin-top: auto;
+  padding-left: clamp(16px, 7vw, 28px);
+  padding-right: clamp(16px, 7vw, 28px);
   padding-bottom: calc(18px + env(safe-area-inset-bottom));
   font-family: "Urbanist", var(--font);
 }

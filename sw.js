@@ -1,7 +1,7 @@
 const RELEASE = {
-  version: "0.2.30",
+  version: "0.2.31",
   changes: [
-    "Суммы переведены на Urbanist, как цифры календаря.",
+    "Блок сумм выровнен по отступам календаря.",
   ],
 };
 const CACHE = `howday-v${RELEASE.version}`;
