@@ -119,22 +119,15 @@ input:focus-visible {
 }
 
 .app {
+  position: relative;
   width: min(100%, 480px);
   min-height: 100vh;
   min-height: 100svh;
   margin: 0 auto;
-  padding: calc(10px + env(safe-area-inset-top)) 0 0;
+  /* Верхняя панель убрана; 54 px сохраняют прежнюю позицию шапки листа. */
+  padding: calc(54px + env(safe-area-inset-top)) 0 0;
   display: flex;
   flex-direction: column;
-}
-
-.topbar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 var(--gutter);
 }
 
 .icon-btn {
@@ -155,7 +148,6 @@ input:focus-visible {
 .icon-btn.plus {
   width: 44px;
   height: 44px;
-  justify-self: start;
   background: transparent;
   color: var(--bg);
   font-size: 0;
@@ -174,41 +166,20 @@ input:focus-visible {
   line-height: 1;
 }
 
-.year-switch {
+.action-rail {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 3;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-self: center;
-  gap: 14px;
-  color: var(--muted);
-  font-size: 13px;
+  gap: 8px;
 }
 
-.year-arrow {
-  width: 36px;
-  height: 44px;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 23px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.year {
-  min-width: 42px;
-  text-align: center;
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: 0.03em;
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  justify-self: end;
-  gap: 2px;
+/* «⚙» и «+» стоят реже, чем «!» и «⚙»; суммарный зазор прежний — 11vw. */
+.action-rail .plus {
+  margin-top: clamp(8px, calc(11vw - 8px), 32px);
 }
 
 .update-btn {
@@ -300,12 +271,6 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
   text-align: center;
-}
-
-.topbar-spacer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .month-nav .year {
@@ -479,7 +444,9 @@ input:focus-visible {
 
 .summary {
   margin-top: auto;
-  padding: 0 var(--gutter) calc(22px + env(safe-area-inset-bottom));
+  /* Справа оставлены 56 px под плавающие «+» и «⚙»: 44 px кнопка + 12 px зазор. */
+  padding: 0 calc(var(--gutter) + 56px) calc(22px + env(safe-area-inset-bottom))
+    var(--gutter);
   color: var(--ink);
   font-family: var(--font);
 }

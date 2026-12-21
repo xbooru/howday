@@ -50,44 +50,6 @@
   </head>
   <body>
     <div class="app">
-      <header class="topbar">
-        <button
-          type="button"
-          class="icon-btn plus"
-          id="addButton"
-          aria-label="Добавить смену"
-          data-i18n-aria-label="addShift"
-        >
-          <span class="plus-disc" aria-hidden="true">+</span>
-        </button>
-        <div class="topbar-spacer">
-          <!-- Compatibility with older cached JS that still binds year buttons. -->
-          <button type="button" id="prevYear" hidden>‹</button>
-          <button type="button" id="nextYear" hidden>›</button>
-        </div>
-        <div class="topbar-actions">
-          <button
-            type="button"
-            class="icon-btn update-btn"
-            id="updateButton"
-            aria-label="Доступно обновление"
-            data-i18n-aria-label="updateAvailable"
-            hidden
-          >
-            <span class="update-mark" aria-hidden="true">!</span>
-          </button>
-          <button
-            type="button"
-            class="icon-btn"
-            id="settingsButton"
-            aria-label="Настройки"
-            data-i18n-aria-label="settings"
-          >
-            ⚙
-          </button>
-        </div>
-      </header>
-
       <main class="content">
         <section class="calendar-card">
           <div class="month-nav">
@@ -154,6 +116,40 @@
           <span id="monthCount"></span>
         </div>
       </footer>
+
+      <div class="action-rail">
+        <button
+          type="button"
+          class="icon-btn update-btn"
+          id="updateButton"
+          aria-label="Доступно обновление"
+          data-i18n-aria-label="updateAvailable"
+          hidden
+        >
+          <span class="update-mark" aria-hidden="true">!</span>
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          id="settingsButton"
+          aria-label="Настройки"
+          data-i18n-aria-label="settings"
+        >
+          ⚙
+        </button>
+        <button
+          type="button"
+          class="icon-btn plus"
+          id="addButton"
+          aria-label="Добавить смену"
+          data-i18n-aria-label="addShift"
+        >
+          <span class="plus-disc" aria-hidden="true">+</span>
+        </button>
+        <!-- Compatibility with older cached JS that still binds year buttons. -->
+        <button type="button" id="prevYear" hidden>‹</button>
+        <button type="button" id="nextYear" hidden>›</button>
+      </div>
     </div>
 
     <dialog
