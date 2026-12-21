@@ -248,8 +248,8 @@ input:focus-visible {
   border: 0;
   padding: 0;
   background: transparent;
-  color: var(--muted);
-  font-size: 22px;
+  color: var(--ink);
+  font-size: 28px;
   line-height: 1;
   display: grid;
   place-items: center;
@@ -257,11 +257,11 @@ input:focus-visible {
 }
 
 #prevMonth {
-  left: 0;
+  left: calc(50% - 221 * var(--u) - 22px);
 }
 
 #nextMonth {
-  right: 0;
+  right: calc(50% - 221 * var(--u) - 22px);
 }
 
 .month-title {
@@ -275,16 +275,19 @@ input:focus-visible {
 
 .month-nav .year {
   position: absolute;
-  top: calc(9 * var(--u));
-  left: var(--gutter);
+  top: -43px;
+  left: 50%;
   min-width: 0;
   color: var(--ink);
   font-family: "Urbanist", var(--font);
-  font-size: max(12px, calc(26 * var(--u)));
+  font-size: max(16px, calc(30 * var(--u)));
   font-weight: 500;
-  letter-spacing: calc(2.8 * var(--u));
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
   line-height: 1;
-  text-align: left;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 
 .month-number {
@@ -390,7 +393,7 @@ input:focus-visible {
   background: transparent;
   color: var(--ink);
   font-family: "Urbanist", var(--font);
-  font-size: max(12px, calc(27 * var(--u) + 1px));
+  font-size: max(12px, calc(27 * var(--u) + 3px));
   font-weight: 500;
   line-height: 1;
   font-variant-numeric: proportional-nums;
