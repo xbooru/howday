@@ -1,6 +1,6 @@
 globalThis.HOWDAY_RELEASE = {
-  version: "0.2.29",
+  version: "0.2.30",
   changes: [
-    "Календарь: палитра Hibi, смены — бежевые квадраты.",
+    "Суммы переведены на Urbanist, как цифры календаря.",
   ],
 };

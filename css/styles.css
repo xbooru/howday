@@ -423,6 +423,7 @@ input:focus-visible {
 .summary {
   margin-top: auto;
   padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  font-family: "Urbanist", var(--font);
 }
 
 .today-row {
