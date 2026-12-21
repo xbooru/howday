@@ -436,7 +436,8 @@ export function openDayDialog({
       ? String(shift.supplementValue || "")
       : "";
   detailsSection.open = Boolean(
-    shift && (shift.comment || shift.supplementMode !== "none"),
+    (shift && (shift.comment || shift.supplementMode !== "none")) ||
+      event?.text,
   );
   deleteButton.hidden = !shift && !event?.text;
 
