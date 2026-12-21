@@ -417,27 +417,6 @@ input:focus-visible {
   font-weight: 500;
 }
 
-.today-mark {
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 21px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.today-row.has-shift .today-mark {
-  border-color: transparent;
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
 .month-total-row {
   position: relative;
   display: flex;

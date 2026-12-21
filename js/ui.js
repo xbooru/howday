@@ -154,11 +154,11 @@ export function renderSummary({ state, year, month, todayKey }) {
   const todayRow = byId("todayRow");
   const todayValue = byId("todayValue");
   const todayDetail = byId("todayDetail");
-  const todayMark = byId("todayMark");
   const addButton = byId("addButton");
 
   todayRow.classList.toggle("has-shift", today.hasShift);
   todayRow.classList.toggle("is-empty", !today.hasShift);
+  todayRow.hidden = !today.hasShift;
   addButton.classList.toggle("is-quiet", today.hasShift);
 
   if (today.hasShift) {
@@ -172,13 +172,11 @@ export function renderSummary({ state, year, month, todayKey }) {
             amount: formatMoney(supplement, localeTag()),
           })
         : "";
-    todayMark.textContent = "✓";
   } else {
     todayValue.hidden = true;
     todayValue.textContent = "";
     todayDetail.hidden = true;
     todayDetail.textContent = "";
-    todayMark.textContent = "+";
   }
 
   byId("monthTotal").textContent = formatMoney(monthData.total, localeTag());
