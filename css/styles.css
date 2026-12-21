@@ -333,9 +333,7 @@ input:focus-visible {
 }
 
 .day.is-red {
-  border-radius: 0;
-  background: var(--weekend);
-  color: var(--on-weekend);
+  color: var(--weekend);
 }
 
 .day.has-shift::before {
@@ -349,11 +347,6 @@ input:focus-visible {
   border-radius: 999px;
   background: var(--ink);
   opacity: 0.35;
-}
-
-.day.is-red.has-shift::before {
-  background: var(--on-weekend);
-  opacity: 0.55;
 }
 
 .day.has-event {
