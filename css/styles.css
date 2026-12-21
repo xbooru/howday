@@ -40,16 +40,19 @@
   --muted: #6f6a60;
   --line: rgba(28, 25, 20, 0.16);
   --border-input: #8b8578;
-  --accent: #c9f26b;
-  --accent-ink: #141a0e;
   --event: #ffde59;
   --event-ink: #1c1914;
   --weekend: #8f2e2a;
+  --weekend-sat: #1d3a60;
+  --holiday: #a85410;
   --on-weekend: #fff;
   --shift-fill: #ddc3aa;
   --shift-ink: #1c1914;
   --shadow: 0 24px 50px rgba(48, 47, 44, 0.14);
   --font: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Один шаг сетки постера Hibi: лист 736×920, на экране масштабируется по ширине. */
+  --u: calc(min(100vw, 480px) / 736);
+  --gutter: calc(96.9 * var(--u));
 }
 
 [data-theme="dark"] {
@@ -61,11 +64,11 @@
   --muted: #b5b0a6;
   --line: rgba(239, 237, 227, 0.16);
   --border-input: #8b8578;
-  --accent: #c9f26b;
-  --accent-ink: #141a0e;
   --event: #ffe15a;
   --event-ink: #141a0e;
   --weekend: #ff8079;
+  --weekend-sat: #a9c1e0;
+  --holiday: #f0a35e;
   --on-weekend: #302f2c;
   --shift-fill: #d8bca2;
   --shift-ink: #1c1914;
@@ -120,7 +123,7 @@ input:focus-visible {
   min-height: 100vh;
   min-height: 100svh;
   margin: 0 auto;
-  padding: calc(12px + env(safe-area-inset-top)) 20px 0;
+  padding: calc(10px + env(safe-area-inset-top)) 0 0;
   display: flex;
   flex-direction: column;
 }
@@ -130,7 +133,8 @@ input:focus-visible {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  min-height: 48px;
+  min-height: 44px;
+  padding: 0 var(--gutter);
 }
 
 .icon-btn {
@@ -149,20 +153,25 @@ input:focus-visible {
 }
 
 .icon-btn.plus {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   justify-self: start;
-  border: 1px solid transparent;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 30px;
-  font-weight: 500;
+  background: transparent;
+  color: var(--bg);
+  font-size: 0;
 }
 
-.icon-btn.plus.is-quiet {
-  border-color: var(--border-input);
-  background: transparent;
-  color: var(--ink);
+.plus-disc {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1;
 }
 
 .year-switch {
@@ -206,22 +215,22 @@ input:focus-visible {
   position: relative;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 0;
+  background: transparent;
   color: var(--ink);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
 }
 
 .update-btn::after {
   content: "";
   position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 8px;
-  height: 8px;
+  top: 9px;
+  right: 10px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--holiday);
 }
 
 .update-mark {
@@ -243,35 +252,48 @@ input:focus-visible {
 
 .content {
   flex: 1;
-  padding: 16px 0 12px;
+  padding: 6px 0 12px;
 }
 
 .calendar-card {
-  padding: 0 clamp(16px, 7vw, 28px);
+  padding: 0 var(--gutter);
 }
 
 .month-nav {
   position: relative;
+  height: calc(80 * var(--u));
+  margin: 0 calc(-1 * var(--gutter));
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
 }
 
 .month-arrow {
-  width: 38px;
-  height: 48px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
   border: 0;
   padding: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 28px;
+  font-size: 22px;
   line-height: 1;
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
 
+#prevMonth {
+  left: 0;
+}
+
+#nextMonth {
+  right: 0;
+}
+
 .month-title {
-  --month-number-size: clamp(66px, 20vw, 88px);
   position: relative;
   flex: 1;
   display: flex;
@@ -288,21 +310,22 @@ input:focus-visible {
 
 .month-nav .year {
   position: absolute;
-  top: 2px;
-  left: 0;
+  top: calc(9 * var(--u));
+  left: var(--gutter);
   min-width: 0;
   color: var(--ink);
   font-family: "Urbanist", var(--font);
-  font-size: 15px;
+  font-size: max(12px, calc(26 * var(--u)));
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: calc(2.8 * var(--u));
+  line-height: 1;
   text-align: left;
 }
 
 .month-number {
   color: var(--ink);
   font-family: "Urbanist", var(--font);
-  font-size: var(--month-number-size);
+  font-size: calc(80 * var(--u));
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0;
@@ -313,46 +336,60 @@ input:focus-visible {
 .days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
+  column-gap: calc(10.633 * var(--u));
 }
 
 .weekdays {
-  margin-top: 26px;
-  color: var(--muted);
-  font-size: 13px;
+  margin-top: calc(56 * var(--u));
+  height: calc(24 * var(--u));
+  align-items: center;
+  color: var(--ink);
+  font-size: max(12px, calc(23.5 * var(--u)));
   font-weight: 500;
-  letter-spacing: 0.06em;
+  line-height: 1;
+  letter-spacing: 0;
   text-align: center;
   text-transform: uppercase;
 }
 
+.weekdays .is-saturday {
+  color: var(--weekend-sat);
+}
+
+.weekdays .is-sunday {
+  color: var(--weekend);
+}
+
 .days {
-  margin-top: 8px;
+  margin-top: calc(17.8 * var(--u));
+  grid-auto-rows: calc(65 * var(--u));
+  row-gap: calc(6.1 * var(--u));
 }
 
 .calendar-legend {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  margin-top: 34px;
+  gap: max(7px, calc(13 * var(--u)));
+  margin-top: calc(109 * var(--u));
   color: var(--ink);
-  font-size: 13px;
+  font-size: max(12px, calc(25 * var(--u)));
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1;
 }
 
 .calendar-legend .legend-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: max(7px, calc(15 * var(--u)));
+  height: max(12px, calc(27 * var(--u)));
 }
 
 .legend-swatch {
   display: block;
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: max(12px, calc(27 * var(--u)));
+  height: max(12px, calc(27 * var(--u)));
 }
 
 .legend-swatch--shift {
@@ -364,78 +401,97 @@ input:focus-visible {
 }
 
 .legend-swatch--today {
-  background: var(--accent);
+  position: relative;
+  background: transparent;
 }
 
-.day,
-.day-spacer {
-  aspect-ratio: 1;
+.legend-swatch--today::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 24%;
+  width: 60%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  transform: translateX(-50%);
 }
 
 .day {
   position: relative;
   border: 0;
-  border-radius: 14px;
+  border-radius: 0;
   padding: 0;
   background: transparent;
   color: var(--ink);
   font-family: "Urbanist", var(--font);
-  font-size: clamp(19px, 5.4vw, 23px);
+  font-size: max(12px, calc(27 * var(--u)));
   font-weight: 500;
+  line-height: 1;
   font-variant-numeric: proportional-nums;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.12s ease;
+  transition: transform 0.12s ease;
 }
 
 .day:active {
-  transform: scale(0.94);
+  transform: scale(0.92);
 }
 
-.day.is-red {
-  color: var(--weekend);
+.day:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  z-index: 2;
+}
+
+.day.is-holiday {
+  color: var(--holiday);
 }
 
 .day.has-shift {
-  border-radius: 0;
+  margin-inline: calc(-2.35 * var(--u));
   background: var(--shift-fill);
   color: var(--shift-ink);
+  --day-ink: var(--shift-ink);
 }
 
 .day.has-event {
-  border-radius: 0;
+  margin-inline: calc(-2.35 * var(--u));
   background: var(--event);
   color: var(--event-ink);
+  --day-ink: var(--event-ink);
 }
 
-.day.is-today {
-  border-radius: 0;
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.day.is-today.has-event {
-  box-shadow: 0 0 0 2px var(--event);
+.day.is-today::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 0.52em);
+  width: 0.86em;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--day-ink, var(--ink));
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .summary {
   margin-top: auto;
-  padding-left: clamp(16px, 7vw, 28px);
-  padding-right: clamp(16px, 7vw, 28px);
-  padding-bottom: calc(18px + env(safe-area-inset-bottom));
-  font-family: "Urbanist", var(--font);
+  padding: 0 var(--gutter) calc(22px + env(safe-area-inset-bottom));
+  color: var(--ink);
+  font-family: var(--font);
 }
 
 .today-row {
   width: 100%;
+  min-height: 44px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0;
-  padding: 16px 0 11px;
+  justify-content: flex-start;
+  margin: 0 0 8px;
+  padding: 6px 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -447,30 +503,32 @@ input:focus-visible {
 .today-main {
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
 }
 
 .today-label {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .today-value {
   color: var(--ink);
-  font-size: 26px;
+  font-family: "Urbanist", var(--font);
+  font-size: max(18px, calc(38 * var(--u)));
   font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
 .today-detail {
   color: var(--muted);
+  font-family: var(--font);
   font-size: 12px;
   font-weight: 500;
 }
@@ -480,16 +538,16 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  padding-top: 6px;
+  gap: calc(5 * var(--u));
+  padding-top: 2px;
 }
 
 .month-total-label {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .month-total {
@@ -498,10 +556,11 @@ input:focus-visible {
   transform-origin: left center;
   color: var(--ink);
   align-self: flex-start;
-  font-size: clamp(52px, 17vw, 76px);
+  font-family: "Urbanist", var(--font);
+  font-size: max(24px, calc(54 * var(--u)));
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -509,11 +568,11 @@ input:focus-visible {
   content: "";
   position: absolute;
   left: 0;
-  bottom: 6px;
+  bottom: -6px;
   width: 0;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--accent);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink);
   opacity: 0;
   pointer-events: none;
 }
@@ -528,14 +587,15 @@ input:focus-visible {
 
 .month-delta {
   position: absolute;
-  top: 2px;
+  top: 0;
   right: 0;
   z-index: 1;
-  padding: 5px 10px;
+  padding: 4px 9px;
   border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 13px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: "Urbanist", var(--font);
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -601,9 +661,12 @@ input:focus-visible {
 }
 
 .month-stats {
-  padding-top: 9px;
+  padding-top: 10px;
   color: var(--muted);
+  font-family: var(--font);
   font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .sheet {
@@ -857,7 +920,7 @@ input:focus-visible {
 .auto-note {
   margin: 13px 0 0;
   padding-left: 11px;
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--border-input);
   color: var(--muted);
   font-size: 12px;
   line-height: 1.45;
@@ -1085,17 +1148,6 @@ input:focus-visible {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.5;
-}
-
-@media (max-width: 370px) {
-  .app {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-  .weekdays,
-  .days {
-    gap: 3px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
