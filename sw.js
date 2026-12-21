@@ -1,7 +1,7 @@
 const RELEASE = {
-  version: "0.2.36",
+  version: "0.2.37",
   changes: [
-    "Цифры дней увеличены ещё на 2 px — 19,3 px при ширине 390.",
+    "Боковые поля уменьшены: 34 px вместо 51 px при ширине 390.",
   ],
 };
 const CACHE = `howday-v${RELEASE.version}`;

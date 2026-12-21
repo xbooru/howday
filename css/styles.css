@@ -52,7 +52,8 @@
   --font: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Один шаг сетки постера Hibi: лист 736×920, на экране масштабируется по ширине. */
   --u: calc(min(100vw, 480px) / 736);
-  --gutter: calc(96.9 * var(--u));
+  /* Поле листа уменьшено владельцем 21.12.2026: было 96.9u. */
+  --gutter: calc(64 * var(--u));
 }
 
 [data-theme="dark"] {
