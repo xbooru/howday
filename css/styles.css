@@ -226,7 +226,7 @@ input:focus-visible {
 
 .content {
   flex: 1;
-  padding: 0 0 12px;
+  padding: 16px 0 12px;
 }
 
 .calendar-card {
@@ -262,10 +262,13 @@ input:focus-visible {
   text-align: center;
 }
 
-.month-title .year {
-  position: absolute;
-  top: 4px;
-  left: 6px;
+.topbar-spacer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar-spacer .year {
   min-width: 0;
   color: var(--muted);
   font-size: 15px;

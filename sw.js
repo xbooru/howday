@@ -1,7 +1,7 @@
 const RELEASE = {
-  version: "0.2.20",
+  version: "0.2.21",
   changes: [
-    "Выходные и праздники — красные залитые квадраты, как в референсе.",
+    "Год перенесён в центр header; добавлен отступ до блока месяца.",
   ],
 };
 const CACHE = `howday-v${RELEASE.version}`;
