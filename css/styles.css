@@ -255,7 +255,7 @@ input:focus-visible {
 }
 
 .month-title {
-  --month-number-size: clamp(60px, 18vw, 80px);
+  --month-number-size: clamp(66px, 20vw, 88px);
   position: relative;
   flex: 1;
   display: flex;
@@ -299,7 +299,7 @@ input:focus-visible {
 .weekdays {
   margin-top: 26px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-align: center;
@@ -323,7 +323,7 @@ input:focus-visible {
   background: transparent;
   color: var(--ink);
   font-family: var(--font);
-  font-size: clamp(16px, 4.4vw, 19px);
+  font-size: clamp(19px, 5.4vw, 23px);
   font-weight: 500;
   font-variant-numeric: proportional-nums;
   display: flex;

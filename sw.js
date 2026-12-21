@@ -1,7 +1,7 @@
 const RELEASE = {
-  version: "0.2.26",
+  version: "0.2.27",
   changes: [
-    "Шрифт Open Sans везде; gap между числами 3px.",
+    "Календарь: увеличены число месяца, числа дней и подписи дней недели.",
   ],
 };
 const CACHE = `howday-v${RELEASE.version}`;
