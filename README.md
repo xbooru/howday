@@ -6,7 +6,7 @@
 - Превью: `https://xbooru.github.io/howday/`
 - Репозиторий: `https://github.com/xbooru/howday`
 
-**Статус:** PWA-версия v0.2.25 (ветка `calendar`). Это рабочий прототип для установки на телефон и проверки направления, а не финальный продукт.
+**Статус:** PWA-версия v0.2.26 (ветка `calendar`). Это рабочий прототип для установки на телефон и проверки направления, а не финальный продукт.
 
 ## Что уже работает
 
@@ -61,7 +61,7 @@ manifest.webmanifest    PWA-манифест
 manifest-dark.webmanifest тёмный PWA-манифест
 sw.js                   service worker
 css/styles.css          стили и темы
-fonts/                  Montserrat (self-host, OFL)
+fonts/                  Open Sans (self-host, OFL)
 icons/                  иконки PWA
 js/i18n.js              строки интерфейса
 js/storage.js           localStorage, нормализация, миграции, импорт/экспорт
@@ -114,6 +114,6 @@ docs/                   ТЗ, решения, дизайн, статус, QA
 
 ## Шрифт
 
-Montserrat, лицензия SIL Open Font License — `fonts/OFL.txt`.
+Open Sans, лицензия SIL Open Font License — `fonts/OFL.txt`.
 
 Старый прототип «График смен» в папке `grafik` остаётся архивом-референсом и в этот проект не переносится.

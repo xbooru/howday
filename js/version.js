@@ -1,6 +1,6 @@
 globalThis.HOWDAY_RELEASE = {
-  version: "0.2.25",
+  version: "0.2.26",
   changes: [
-    "Календарь: меньше gap, больше отступы по краям, цифры в Inter.",
+    "Шрифт Open Sans везде; gap между числами 3px.",
   ],
 };

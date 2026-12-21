@@ -1,7 +1,7 @@
 const RELEASE = {
-  version: "0.2.25",
+  version: "0.2.26",
   changes: [
-    "Календарь: меньше gap, больше отступы по краям, цифры в Inter.",
+    "Шрифт Open Sans везде; gap между числами 3px.",
   ],
 };
 const CACHE = `howday-v${RELEASE.version}`;
@@ -23,9 +23,8 @@ const ASSETS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
-  "./fonts/montserrat-cyrillic.woff2",
-  "./fonts/montserrat-latin.woff2",
-  "./fonts/inter-latin.woff2",
+  "./fonts/open-sans-cyrillic.woff2",
+  "./fonts/open-sans-latin.woff2",
 ];
 
 function compareVersions(left, right) {
